@@ -230,6 +230,7 @@
       border: 1px solid rgba(255, 123, 137, 0.45);
       color: #ffd6db;
       font-size: 0.9rem;
+      white-space: pre-wrap;
     }
 
     .loading-box {
@@ -525,7 +526,13 @@
           })
         });
 
-        const data = await response.json();
+        const rawText = await response.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error(`サーバーエラーが発生しました（HTTP ${response.status}）: ${rawText.slice(0, 120)}`);
+        }
 
         if (!response.ok) {
           throw new Error(data.error || '診断中にエラーが発生しました。');
