@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hand of Love｜AI手相相性診断</title>
+  <style>
+    :root {
+      --bg-deep: #0b0719;
+      --bg-mid: #1a1033;
+      --card-bg: rgba(255, 255, 255, 0.06);
+      --card-border: rgba(240, 198, 116, 0.28);
+      --gold: #f0c674;
+      --rose: #e89ab5;
+      --text-main: #f8f4ff;
+      --text-sub: #c7bddb;
+      --danger: #ff7b89;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(232, 154, 181, 0.16), transparent 40%),
+        radial-gradient(circle at 80% 0%, rgba(240, 198, 116, 0.16), transparent 38%),
+        linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #120c26 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.7;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+      padding-top: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      border: 1px solid rgba(240, 198, 116, 0.4);
+      background: rgba(240, 198, 116, 0.08);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 5vw, 2.7rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, var(--gold), #fff0cc, var(--rose));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      color: var(--text-sub);
+      font-size: 0.96rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      margin-bottom: 24px;
+    }
+
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 640px) {
+      .upload-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .upload-slot {
+      border: 1.5px dashed rgba(240, 198, 116, 0.4);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      background: rgba(11, 7, 25, 0.45);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .upload-slot:hover {
+      border-color: var(--rose);
+    }
+
+    .slot-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+      text-align: center;
+      outline: none;
+    }
+
+    .name-input:focus {
+      border-color: var(--gold);
+    }
+
+    .preview-box {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .preview-placeholder {
+      color: var(--text-sub);
+      font-size: 0.88rem;
+      padding: 12px;
+    }
+
+    .preview-placeholder span {
+      display: block;
+      font-size: 2rem;
+      margin-bottom: 6px;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .file-btn {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      color: var(--gold);
+      border: 1px solid rgba(240, 198, 116, 0.5);
+      background: rgba(240, 198, 116, 0.1);
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .file-btn:hover {
+      background: rgba(240, 198, 116, 0.2);
+    }
+
+    .tip {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .diagnose-btn {
+      width: 100%;
+      padding: 15px 24px;
+      border: none;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #1a1033;
+      background: linear-gradient(90deg, var(--gold), #f8dfa4, var(--rose));
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+      box-shadow: 0 8px 25px rgba(240, 198, 116, 0.28);
+    }
+
+    .diagnose-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    .diagnose-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(255, 123, 137, 0.12);
+      border: 1px solid rgba(255, 123, 137, 0.45);
+      color: #ffd6db;
+      font-size: 0.9rem;
+    }
+
+    .loading-box {
+      display: none;
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--gold);
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(240, 198, 116, 0.2);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 14px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .result-card {
+      display: none;
+    }
+
+    .result-header {
+      text-align: center;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(240, 198, 116, 0.22);
+    }
+
+    .result-header h2 {
+      font-size: 1.35rem;
+      color: var(--gold);
+    }
+
+    .result-content {
+      font-size: 0.98rem;
+      color: var(--text-main);
+      line-height: 1.85;
+      white-space: pre-wrap;
+    }
+
+    .result-content h3 {
+      color: var(--rose);
+      font-size: 1.1rem;
+      margin: 18px 0 8px;
+    }
+
+    .result-content strong {
+      color: var(--gold);
+    }
+
+    .reset-btn {
+      display: block;
+      margin: 24px auto 0;
+      padding: 10px 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: rgba(199, 189, 219, 0.65);
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">AI PALMISTRY COMPATIBILITY</div>
+      <h1>Hand of Love</h1>
+      <p>ふたりの手相写真から、AIが恋愛・価値観・運命の相性を読み解きます</p>
+    </header>
+
+    <main>
+      <section class="card">
+        <div class="upload-grid">
+          <!-- 1人目 -->
+          <div class="upload-slot">
+            <div class="slot-title">1人目の手相</div>
+            <input type="text" id="name1" class="name-input" placeholder="お名前（例：あなた）" maxlength="20" />
+            <label class="preview-box" for="file1">
+              <img id="preview1" alt="1人目の手相プレビュー" />
+              <div class="preview-placeholder" id="placeholder1">
+                <span>✋</span>
+                タップしてカメラを起動
+              </div>
+            </label>
+            <input type="file" id="file1" accept="image/*" capture="environment" />
+            <label class="file-btn" for="file1">カメラで撮影する</label>
+          </div>
+
+          <!-- 2人目 -->
+          <div class="upload-slot">
+            <div class="slot-title">2人目の手相</div>
+            <input type="text" id="name2" class="name-input" placeholder="お名前（例：お相手）" maxlength="20" />
+            <label class="preview-box" for="file2">
+              <img id="preview2" alt="2人目の手相プレビュー" />
+              <div class="preview-placeholder" id="placeholder2">
+                <span>🤚</span>
+                タップしてカメラを起動
+              </div>
+            </label>
+            <input type="file" id="file2" accept="image/*" capture="environment" />
+            <label class="file-btn" for="file2">カメラで撮影する</label>
+          </div>
+        </div>
+
+        <p class="tip">
+          明るい場所で手のひらの線（生命線・知能線・感情線）がはっきり映るように撮ると診断精度が上がります。
+        </p>
+
+        <button id="diagnoseBtn" class="diagnose-btn" disabled>
+          2人の手相で相性を診断する
+        </button>
+
+        <div id="errorBox" class="error-box"></div>
+
+        <div id="loadingBox" class="loading-box">
+          <div class="spinner"></div>
+          <p>ふたりの手相の線を読み解いています…<br />（10〜20秒ほどお待ちください）</p>
+        </div>
+      </section>
+
+      <section id="resultCard" class="card result-card">
+        <div class="result-header">
+          <h2 id="resultTitle">診断結果</h2>
+        </div>
+        <div id="resultContent" class="result-content"></div>
+        <button id="resetBtn" class="reset-btn">もう一度診断する</button>
+      </section>
+    </main>
+
+    <footer>
+      ※診断結果はAIによるエンターテインメントです。画像は保存されず診断のみに使用されます。
+    </footer>
+  </div>
+
+  <script>
+    const state = {
+      image1: null,
+      image2: null
+    };
+
+    const file1 = document.getElementById('file1');
+    const file2 = document.getElementById('file2');
+    const preview1 = document.getElementById('preview1');
+    const preview2 = document.getElementById('preview2');
+    const placeholder1 = document.getElementById('placeholder1');
+    const placeholder2 = document.getElementById('placeholder2');
+    const name1Input = document.getElementById('name1');
+    const name2Input = document.getElementById('name2');
+    const diagnoseBtn = document.getElementById('diagnoseBtn');
+    const errorBox = document.getElementById('errorBox');
+    const loadingBox = document.getElementById('loadingBox');
+    const resultCard = document.getElementById('resultCard');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultContent = document.getElementById('resultContent');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // Vercelの容量制限(4.5MB)対策として長辺1024pxのJPEGに圧縮
+    function resizeImageToDataUrl(file, maxSize = 1024, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('画像の読み込みに失敗しました。'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('画像ファイルとして認識できませんでした。'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              if (width > height) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateButtonState() {
+      diagnoseBtn.disabled = !(state.image1 && state.image2);
+    }
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.style.display = 'block';
+    }
+
+    function clearError() {
+      errorBox.style.display = 'none';
+      errorBox.textContent = '';
+    }
+
+    async function handleFileSelect(fileInput, slotKey, previewImg, placeholderEl) {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      clearError();
+      try {
+        const dataUrl = await resizeImageToDataUrl(file);
+        state[slotKey] = dataUrl;
+        previewImg.src = dataUrl;
+        previewImg.style.display = 'block';
+        placeholderEl.style.display = 'none';
+        updateButtonState();
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    file1.addEventListener('change', () => handleFileSelect(file1, 'image1', preview1, placeholder1));
+    file2.addEventListener('change', () => handleFileSelect(file2, 'image2', preview2, placeholder2));
+
+    // 簡易Markdown整形（安全にエスケープしてから見出し・太字のみ変換）
+    function formatResultText(text) {
+      const escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return escaped
+        .replace(/^###\s*(.+)$/gm, '<h3>$1</h3>')
+        .replace(/^##\s*(.+)$/gm, '<h3>$1</h3>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    }
+
+    diagnoseBtn.addEventListener('click', async () => {
+      if (!state.image1 || !state.image2) return;
+
+      clearError();
+      resultCard.style.display = 'none';
+      loadingBox.style.display = 'block';
+      diagnoseBtn.disabled = true;
+
+      const person1 = name1Input.value.trim() || '1人目（あなた）';
+      const person2 = name2Input.value.trim() || '2人目（お相手）';
+
+      const prompt = `あなたは経験豊富で温かい語り口の手相占い師です。
+添付された2枚の手相写真（1枚目：${person1}、2枚目：${person2}）を丁寧に読み解き、ふたりの相性診断を日本語で行ってください。
+
+以下の構成でわかりやすく出力してください：
+### 総合相性スコア
+（100点満点で点数と、ひとことキャッチコピー）
+
+### ${person1}の手相の特徴
+（感情線・知能線・生命線などから読み取れる性格や恋愛傾向）
+
+### ${person2}の手相の特徴
+（感情線・知能線・生命線などから読み取れる性格や恋愛傾向）
+
+### ふたりの恋愛・価値観の相性
+（惹かれ合うポイントや、お互いを補い合える関係性）
+
+### 関係をもっと深めるアドバイス
+（具体的な開運アクションやコミュニケーションのコツ）
+
+※もし写真から手相の線が読み取りづらい場合は、その旨を優しく伝えつつ、見えている範囲や雰囲気からポジティブに鑑定してください。`;
+
+      try {
+        const response = await fetch('/api/diagnose', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            image1: state.image1,
+            image2: state.image2,
+            prompt
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || '診断中にエラーが発生しました。');
+        }
+
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) {
+          throw new Error('診断結果を取得できませんでした。別の写真でもう一度お試しください。');
+        }
+
+        resultTitle.textContent = `${person1} × ${person2} の相性診断`;
+        resultContent.innerHTML = formatResultText(text);
+        resultCard.style.display = 'block';
+        resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        showError(err.message || '通信エラーが発生しました。');
+      } finally {
+        loadingBox.style.display = 'none';
+        updateButtonState();
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      state.image1 = null;
+      state.image2 = null;
+      file1.value = '';
+      file2.value = '';
+      preview1.src = '';
+      preview2.src = '';
+      preview1.style.display = 'none';
+      preview2.style.display = 'none';
+      placeholder1.style.display = 'block';
+      placeholder2.style.display = 'block';
+      resultCard.style.display = 'none';
+      clearError();
+      updateButtonState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
